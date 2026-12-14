@@ -1,45 +1,28 @@
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { RootState } from '../store';
+import type { RootState } from '../store';
 import { setSidebarOpen, setLanguage } from '../store/slices/uiSlice';
 import {
   LayoutDashboard,
   Package,
-  Box,
-  Factory,
-  Warehouse,
   Users,
-  Target,
-  ShoppingCart,
-  FileText,
-  Truck,
-  CreditCard,
-  BookOpen,
   DollarSign,
-  Receipt,
-  Landmark,
-  Calculator,
   UserCheck,
-  Clock,
-  CreditCard as PayrollIcon,
   Megaphone,
-  Funnel,
   BarChart,
   Settings,
   Menu,
   X,
-  ChevronRight,
   ChevronDown,
   LogOut,
   Bell,
   User,
-  Globe,
   Sun,
   Moon,
   HelpCircle,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { logout } from '../store/slices/authSlice';
 
 const navigation = [
@@ -132,11 +115,11 @@ const navigation = [
 ];
 
 export const MainLayout = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const location = useLocation();
   const { sidebarOpen, language, theme } = useSelector((state: RootState) => state.ui);
-  const { user, role } = useSelector((state: RootState) => state.auth);
+  const { user, permissions } = useSelector((state: RootState) => state.auth);
   const [expandedMenus, setExpandedMenus] = useState<string[]>(['inventory', 'sales', 'finance', 'hr', 'marketing']);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -144,8 +127,8 @@ export const MainLayout = () => {
 
   // Check if user has access to a module
   const hasModuleAccess = (module: string) => {
-    if (role === 'SUPER_ADMIN') return true;
-    const { permissions } = useSelector((state: RootState) => state.auth);
+    const userLower = user?.toString().toLowerCase();
+    if (userLower === 'super_admin') return true;
     return permissions.some((p: any) => p.module === module && p.actions.includes('VIEW'));
   };
 
@@ -273,7 +256,7 @@ export const MainLayout = () => {
             return (
               <NavLink
                 key={item.id}
-                to={item.path}
+                to={item.path || '#'}
                 className={({ isActive }) =>
                   `flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-colors ${
                     isActive
@@ -321,7 +304,7 @@ export const MainLayout = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-white truncate">{user?.name}</p>
-                  <p className="text-xs text-cargill-gold capitalize">{t(`roles.${user?.role?.toLowerCase()}`)}</p>
+                  <p className="text-xs text-cargill-gold capitalize">{t(`roles.${user?.toString().toLowerCase()}`)}</p>
                 </div>
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
@@ -406,7 +389,7 @@ export const MainLayout = () => {
                     <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50 animate-fade-in">
                       <div className="px-4 py-3 border-b border-gray-200">
                         <p className="font-medium text-gray-900">{user?.name}</p>
-                        <p className="text-sm text-gray-500 capitalize">{t(`roles.${user?.role?.toLowerCase()}`)}</p>
+                        <p className="text-sm text-gray-500 capitalize">{t(`roles.${user?.toString().toLowerCase()}`)}</p>
                       </div>
                       <NavLink
                         to="/profile"

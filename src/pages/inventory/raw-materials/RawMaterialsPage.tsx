@@ -24,7 +24,8 @@ import { formatNumber, formatCurrency } from '../../../utils/formatters';
 
 export const RawMaterialsPage = () => {
   const { t } = useTranslation();
-  const { role } = useSelector((state: RootState) => state.auth);
+  const { user } = useSelector((state: RootState) => state.auth);
+  const userRole = user?.toLowerCase() || '';
   const [materials, setMaterials] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -79,10 +80,10 @@ export const RawMaterialsPage = () => {
 
   const totalPages = Math.ceil(filteredMaterials.length / pageSize);
 
-  const canAdd = ['SUPER_ADMIN', 'ADMIN', 'STORE_MANAGER'].includes(role);
-  const canEdit = ['SUPER_ADMIN', 'ADMIN', 'STORE_MANAGER'].includes(role);
-  const canDelete = ['SUPER_ADMIN', 'ADMIN'].includes(role);
-  const canApprove = ['SUPER_ADMIN', 'ADMIN', 'STORE_MANAGER'].includes(role);
+  const canAdd = userRole === 'super_admin' || userRole === 'admin' || userRole === 'store_manager';
+  const canEdit = userRole === 'super_admin' || userRole === 'admin' || userRole === 'store_manager';
+  const canDelete = userRole === 'super_admin' || userRole === 'admin';
+  const canApprove = userRole === 'super_admin' || userRole === 'admin' || userRole === 'store_manager';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

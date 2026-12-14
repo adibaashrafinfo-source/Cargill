@@ -8,7 +8,8 @@ import { formatCurrency } from '../../../utils/formatters';
 
 export const PurchaseManagementPage = () => {
   const { t } = useTranslation();
-  const { role } = useSelector((state: RootState) => state.auth);
+  const { user } = useSelector((state: RootState) => state.auth);
+  const userRole = user?.toLowerCase() || '';
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [currentView, setCurrentView] = useState<'purchaseRequisitions' | 'purchaseOrders' | 'grn'>('purchaseRequisitions');
@@ -22,10 +23,10 @@ export const PurchaseManagementPage = () => {
   const [pageSize] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
 
-  const canAdd = ['SUPER_ADMIN', 'ADMIN', 'STORE_MANAGER'].includes(role);
-  const canEdit = ['SUPER_ADMIN', 'ADMIN', 'STORE_MANAGER'].includes(role);
-  const canDelete = ['SUPER_ADMIN', 'ADMIN'].includes(role);
-  const canApprove = ['SUPER_ADMIN', 'ADMIN', 'STORE_MANAGER'].includes(role);
+  const canAdd = userRole === 'super_admin' || userRole === 'admin' || userRole === 'store_manager';
+  const canEdit = userRole === 'super_admin' || userRole === 'admin' || userRole === 'store_manager';
+  const canDelete = userRole === 'super_admin' || userRole === 'admin';
+  const canApprove = userRole === 'super_admin' || userRole === 'admin' || userRole === 'store_manager';
 
   useEffect(() => {
     fetchAll();

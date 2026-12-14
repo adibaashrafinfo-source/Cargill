@@ -1,14 +1,15 @@
+import type { RootState } from '../../../store';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { RootState } from '../../../store';
 import { mockApi } from '../../../services/mockApi';
 import { formatNumber, formatCurrency } from '../../../utils/formatters';
 import { Plus, Search, Filter, Download, Print, Edit, Trash2, Eye, Package, Truck, AlertTriangle, CheckCircle, XCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const DealerManagementPage = () => {
   const { t } = useTranslation();
-  const { role } = useSelector((state: RootState) => state.auth);
+  const { user } = useSelector((state: RootState) => state.auth);
+  const userRole = user?.toLowerCase() || '';
   const [dealers, setDealers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -50,9 +51,9 @@ export const DealerManagementPage = () => {
 
   const totalPages = Math.ceil(filteredDealers.length / pageSize);
 
-  const canAdd = ['SUPER_ADMIN', 'ADMIN'].includes(role);
-  const canEdit = ['SUPER_ADMIN', 'ADMIN', 'SALES_MANAGER'].includes(role);
-  const canDelete = ['SUPER_ADMIN'].includes(role);
+  const canAdd = userRole === 'super_admin' || userRole === 'admin';
+  const canEdit = userRole === 'super_admin' || userRole === 'admin' || userRole === 'sales_manager';
+  const canDelete = userRole === 'super_admin';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

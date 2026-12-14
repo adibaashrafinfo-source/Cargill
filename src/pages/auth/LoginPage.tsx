@@ -4,8 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../store';
-import { setCredentials, setUser, setPermissions, login as loginAction } from '../../store/slices/authSlice';
+import type { RootState } from '../../store';
+import { setCredentials } from '../../store/slices/authSlice';
 import { mockApi } from '../../services/mockApi';
 import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -22,7 +22,7 @@ export const LoginPage = () => {
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { isAuthenticated, loading } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated, isLoading } = useSelector((state: RootState) => state.auth);
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,12 +60,11 @@ export const LoginPage = () => {
       const result = await mockApi.login(data.email, data.password, data.rememberMe || false);
 
       dispatch(setCredentials({
+        user: result.user,
         accessToken: result.accessToken,
         refreshToken: result.refreshToken,
+        permissions: result.permissions,
       }));
-      dispatch(setUser(result.user));
-      dispatch(setPermissions(result.permissions));
-
       setSuccess(t('auth.loginSuccess'));
       setTimeout(() => {
         navigate('/dashboard', { replace: true });

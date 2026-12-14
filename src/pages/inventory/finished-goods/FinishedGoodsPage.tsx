@@ -1,7 +1,7 @@
+import type { RootState } from '../../../store';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { RootState } from '../../../store';
 import {
   Plus,
   Search,
@@ -24,7 +24,7 @@ import { formatNumber, formatCurrency } from '../../../utils/formatters';
 
 export const FinishedGoodsPage = () => {
   const { t } = useTranslation();
-  const { role } = useSelector((state: RootState) => state.auth);
+  const { user } = useSelector((state: RootState) => state.auth);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -80,10 +80,11 @@ export const FinishedGoodsPage = () => {
 
   const totalPages = Math.ceil(filteredProducts.length / pageSize);
 
-  const canAdd = ['SUPER_ADMIN', 'ADMIN'].includes(role);
-  const canEdit = ['SUPER_ADMIN', 'ADMIN'].includes(role);
-  const canDelete = ['SUPER_ADMIN'].includes(role);
-  const canApprove = ['SUPER_ADMIN', 'ADMIN'].includes(role);
+  const userRole = user?.toLowerCase() || '';
+  const canAdd = userRole === 'super_admin' || userRole === 'admin';
+  const canEdit = userRole === 'super_admin' || userRole === 'admin';
+  const canDelete = userRole === 'super_admin';
+  const canApprove = userRole === 'super_admin' || userRole === 'admin';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

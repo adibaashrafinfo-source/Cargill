@@ -1,7 +1,7 @@
+import type { RootState } from '../../store';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../store';
 import {
   Package,
   Factory,
@@ -38,7 +38,8 @@ import { formatNumber, formatCurrency } from '../../utils/formatters';
 
 export const DashboardPage = () => {
   const { t } = useTranslation();
-  const { role } = useSelector((state: RootState) => state.auth);
+  const { user } = useSelector((state: RootState) => state.auth);
+  const userRole = user?.toLowerCase() || '';
   const [kpis, setKpis] = useState<any>(null);
   const [salesTrend, setSalesTrend] = useState<any[]>([]);
   const [productionVsTarget, setProductionVsTarget] = useState<any[]>([]);

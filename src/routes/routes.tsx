@@ -81,18 +81,18 @@ const ModuleRoute = ({
   action?: 'VIEW' | 'ADD' | 'EDIT' | 'DELETE' | 'APPROVE' | 'EXPORT' | 'PRINT';
   children: React.ReactNode;
 }) => {
-  const { permissions, role } = useSelector((state: RootState) => state.auth);
+  const { permissions } = useSelector((state: RootState) => state.auth);
 
   const hasAccess = permissions.some(
     (p: Permission) => p.module === module && p.actions.includes(action)
   );
 
   // Super Admin has access to everything
-  if (role === 'SUPER_ADMIN') {
-    return <>{children}</>;
-  }
+  const isSuperAdmin = permissions.some(
+    (p: Permission) => p.module === 'ADMIN' && p.actions.includes('APPROVE')
+  );
 
-  if (!hasAccess) {
+  if (!hasAccess && !isSuperAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center p-8">

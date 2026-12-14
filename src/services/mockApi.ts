@@ -1081,8 +1081,8 @@ export const mockApi = {
     };
     mockGRNs[index] = updatedGRN;
     // Update linked PO to fully received
-    if (grn.poId) {
-      const poIndex = mockPurchaseOrders.findIndex((p) => p.id === grn.poId);
+    if (updatedGRN.poId) {
+      const poIndex = mockPurchaseOrders.findIndex((p) => p.id === updatedGRN.poId);
       if (poIndex !== -1) {
         mockPurchaseOrders[poIndex] = { ...mockPurchaseOrders[poIndex], status: 'Completed', updatedAt: new Date().toISOString() };
       }
