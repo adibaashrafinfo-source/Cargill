@@ -489,7 +489,7 @@ export const PurchaseManagementPage = () => {
                   rows={4}
                 />
                 <p className="text-xs text-gray-500 mt-2">
-                  Enter items as JSON array: [{name, quantity, unit, rate}]
+                  Enter items as JSON array: {'[{"name": "Item", "quantity": 1, "unit": "kg", "rate": 100}]'}
                 </p>
               </div>
               <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
