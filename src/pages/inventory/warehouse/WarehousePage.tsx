@@ -1,0 +1,439 @@
+import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../store';
+import { mockApi } from '../../../services/mockApi';
+import { formatNumber, formatCurrency } from '../../../utils/formatters';
+import { Plus, Search, Filter, Download, Print, Edit, Trash2, Eye, Package, Truck, AlertTriangle, CheckCircle, XCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+
+export const WarehousePage = () => {
+  const { t } = useTranslation();
+  const { role } = useSelector((state: RootState) => state.auth);
+  const [warehouses, setWarehouses] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(10);
+  const [showModal, setShowModal] = useState(false);
+  const [editingWarehouse, setEditingWarehouse] = useState<any>(null);
+
+  const statuses = ['Active', 'Inactive', 'Maintenance', 'Full'];
+  const locations = ['Raw Material Area', 'Finished Goods Section', 'Cold Storage', 'Packaging Area', 'Transit', 'Quarantine'];
+
+  useEffect(() => {
+    fetchWarehouses();
+  }, []);
+
+  const fetchWarehouses = async () => {
+    try {
+      const data = await mockApi.getWarehouses();
+      setWarehouses(data);
+    } catch (error) {
+      console.error('Failed to fetch warehouses:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredWarehouses = warehouses.filter((warehouse) => {
+    const matchesSearch = warehouse.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      warehouse.code.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || warehouse.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const paginatedWarehouses = filteredWarehouses.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
+  const totalPages = Math.ceil(filteredWarehouses.length / pageSize);
+
+  const canAdd = ['SUPER_ADMIN', 'ADMIN'].includes(role);
+  const canEdit = ['SUPER_ADMIN', 'ADMIN'].includes(role);
+  const canDelete = ['SUPER_ADMIN'].includes(role);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingWarehouse) {
+        await mockApi.updateWarehouse(editingWarehouse.id, formData);
+      } else {
+        await mockApi.createWarehouse(formData);
+      }
+      setShowModal(false);
+      fetchWarehouses();
+    } catch (error) {
+      console.error('Failed to save warehouse:', error);
+    }
+  };
+
+  const handleEdit = (warehouse: any) => {
+    setEditingWarehouse(warehouse);
+    setFormData({
+      name: warehouse.name,
+      code: warehouse.code,
+      location: warehouse.location,
+      capacity: warehouse.capacity,
+      currentStock: warehouse.currentStock,
+      status: warehouse.status,
+    });
+    setShowModal(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (window.confirm(t('common.confirmDelete'))) {
+      try {
+        await mockApi.deleteWarehouse(id);
+        fetchWarehouses();
+      } catch (error) {
+        console.error('Failed to delete warehouse:', error);
+      }
+    }
+  };
+
+  const openModal = () => {
+    setEditingWarehouse(null);
+    setFormData({
+      name: '',
+      code: '',
+      location: '',
+      capacity: '',
+      currentStock: '',
+      status: 'Active',
+    });
+    setShowModal(true);
+  };
+
+  const getStatusColor = (status: string) => {
+    const colors: Record<string, string> = {
+      Active: 'bg-green-100 text-green-800',
+      Inactive: 'bg-gray-100 text-gray-800',
+      Maintenance: 'bg-yellow-100 text-yellow-800',
+      Full: 'bg-red-100 text-red-800',
+    };
+    return colors[status] || 'bg-gray-100 text-gray-800';
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{t('modules.warehouse')}</h1>
+          <p className="text-gray-500 mt-1">{t('modules.warehouseDesc')}</p>
+        </div>
+        <div className="flex items-center space-x-3">
+          {canAdd && (
+            <button
+              onClick={openModal}
+              className="btn-primary flex items-center space-x-2"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{t('common.add')}</span>
+            </button>
+          )}
+          <button className="btn-outline flex items-center space-x-2">
+            <Download className="w-4 h-4" />
+            <span>{t('common.export')}</span>
+          </button>
+          <button className="btn-outline flex items-center space-x-2">
+            <Print className="w-4 h-4" />
+            <span>{t('common.print')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Filters & Search */}
+      <div className="bg-white rounded-xl border border-gray-200 p-4">
+        <div className="flex flex-col lg:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type="text"
+              placeholder={t('common.searchPlaceholder')}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="input-field pl-10"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="input-field w-full sm:w-48"
+          >
+            <option value="all">{t('common.allStatus')}</option>
+            {statuses.map((status) => (
+              <option key={status} value={status}>{status}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Warehouses Table */}
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        {loading ? (
+          <div className="p-8 text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-4 border-cargill-green border-t-transparent mx-auto"></div>
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t('common.code')}
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t('common.name')}
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t('warehouse.location')}
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t('warehouse.capacity')}
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t('warehouse.currentStock')}
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t('common.status')}
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t('common.actions')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {paginatedWarehouses.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
+                        {t('common.noData')}
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedWarehouses.map((warehouse) => {
+                      return (
+                        <tr key={warehouse.id} className="hover:bg-gray-50">
+                          <td className="px-4 py-4 text-sm font-mono text-gray-900">{warehouse.code}</td>
+                          <td className="px-4 py-4">
+                            <div className="flex items-center space-x-3">
+                              <Package className="w-5 h-5 text-gray-400" />
+                              <span className="text-sm font-medium text-gray-900">{warehouse.name}</span>
+                            </div>
+                          </td>
+                          <td className="px-4 py-4 text-sm text-gray-700">
+                            {warehouse.location}
+                          </td>
+                          <td className="px-4 py-4 text-sm font-medium text-gray-700">
+                            {formatNumber(warehouse.capacity)} {t('common.kg')}
+                          </td>
+                          <td className="px-4 py-4 text-sm font-medium text-gray-900">
+                            {formatNumber(warehouse.currentStock)} {t('common.kg')}
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(warehouse.status)}`}>
+                              {warehouse.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4 text-right">
+                            <div className="flex items-center justify-end space-x-2">
+                              <button
+                                onClick={() => handleEdit(warehouse)}
+                                className="p-2 text-gray-400 hover:text-cargill-green hover:bg-cargill-green/10 rounded-lg transition-colors"
+                                title={t('common.edit')}
+                              >
+                                <Edit className="w-4 h-4" />
+                              </button>
+                              {canDelete && (
+                                <button
+                                  onClick={() => handleDelete(warehouse.id)}
+                                  className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                  title={t('common.delete')}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="px-4 py-3 border-t border-gray-200 flex items-center justify-between">
+                <p className="text-sm text-gray-500">
+                  {t('common.showing')} {(currentPage - 1) * pageSize + 1}{' '}
+                  {t('common.to')} {Math.min(currentPage * pageSize, filteredWarehouses.length)} {' '}
+                  {t('common.of')} {filteredWarehouses.length} {t('common.results')}
+                </p>
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="p-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                    let pageNum;
+                    if (totalPages <= 5) pageNum = i + 1;
+                    else if (currentPage <= 3) pageNum = i + 1;
+                    else if (currentPage >= totalPages - 2) pageNum = totalPages - 4 + i;
+                    else pageNum = currentPage - 2 + i;
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => setCurrentPage(pageNum)}
+                        className={`w-8 h-8 rounded-lg text-sm font-medium ${
+                          currentPage === pageNum
+                            ? 'bg-cargill-green text-white'
+                            : 'text-gray-600 hover:bg-gray-100'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+                  <button
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                    className="p-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Add/Edit Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <h2 className="text-xl font-semibold text-gray-900">
+                {editingWarehouse ? t('common.edit') : t('common.add')} {t('modules.warehouse')}
+              </h2>
+              <button
+                onClick={() => setShowModal(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"
+              >
+                <XCircle className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t('common.name')} <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="input-field"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t('common.code')} <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.code}
+                    onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                    className="input-field"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t('warehouse.location')} <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    className="input-field"
+                    required
+                  >
+                    <option value="">{t('common.selectLocation')}</option>
+                    {locations.map((loc) => (
+                      <option key={loc} value={loc}>{loc}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t('warehouse.capacity')} <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.capacity}
+                    onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
+                    className="input-field"
+                    required
+                    min="1"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t('warehouse.currentStock')}
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.currentStock}
+                    onChange={(e) => setFormData({ ...formData, currentStock: e.target.value })}
+                    className="input-field"
+                    min="0"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  {t('common.status')}
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  className="input-field"
+                  required
+                >
+                  <option value="Active">{t('common.active')}</option>
+                  <option value="Inactive">{t('common.inactive')}</option>
+                  <option value="Maintenance">{t('common.maintenance')}</option>
+                  <option value="Full">{t('common.full')}</option>
+                </select>
+              </div>
+              <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="btn-secondary"
+                >
+                  {t('common.cancel')}
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                >
+                  {t('common.save')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
