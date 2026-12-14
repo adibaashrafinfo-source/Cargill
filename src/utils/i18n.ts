@@ -225,23 +225,35 @@ const resources = {
       viewAll: 'View All',
 
       // Auth
-      loginTitle: 'Sign in to your account',
-      loginSubtitle: 'Enter your credentials to access the ERP system',
-      invalidCredentials: 'Invalid email or password',
-      sessionExpired: 'Your session has expired. Please login again.',
-      accessDenied: 'Access denied. You do not have permission to access this resource.',
-
-      // Language
-      language: 'Language',
-      english: 'English',
-      bengali: 'বাংলা',
+      auth: {
+        email: 'Email',
+        password: 'Password',
+        rememberMe: 'Remember me',
+        forgotPassword: 'Forgot Password?',
+        signIn: 'Sign In',
+        signingIn: 'Signing in...',
+        loginSuccess: 'Login successful',
+        loginFailed: 'Login failed',
+        emailPlaceholder: 'Enter your email',
+        passwordPlaceholder: 'Enter your password',
+        showPassword: 'Show password',
+        hidePassword: 'Hide password',
+        demoAccounts: 'Try demo accounts',
+      },
 
       // Validation
-      required: 'This field is required',
-      invalidEmail: 'Invalid email address',
-      minLength: 'Must be at least {{count}} characters',
-      maxLength: 'Must be at most {{count}} characters',
-      passwordsNotMatch: 'Passwords do not match',
+      validation: {
+        required: 'This field is required',
+        invalidEmail: 'Invalid email address',
+        passwordMin: 'Password must be at least 6 characters',
+      },
+
+      // Common
+      common: {
+        animalFeedManagement: 'Animal Feed Management ERP',
+        allRightsReserved: 'All Rights Reserved',
+        version: 'Version',
+      },
 
       // Date/Time
       today: 'Today',
@@ -475,23 +487,35 @@ const resources = {
       viewAll: 'সব দেখুন',
 
       // Auth
-      loginTitle: 'আপনার অ্যাকাউন্টে সাইন ইন করুন',
-      loginSubtitle: 'ইআরপি সিস্টেমে প্রবেশের জন্য আপনার শংসাপত্র দিন',
-      invalidCredentials: 'ভুল ইমেইল বা পাসওয়ার্ড',
-      sessionExpired: 'আপনার সেশন মেয়াদোত্তীর্ণ হয়েছে। অনুগ্রহ করে আবার লগইন করুন।',
-      accessDenied: 'অনুমতি অস্বীকৃত। এই সংস্থানে প্রবেশের অনুমতি আপনার নেই।',
-
-      // Language
-      language: 'ভাষা',
-      english: 'English',
-      bengali: 'বাংলা',
+      auth: {
+        email: 'ইমেইল',
+        password: 'পাসওয়ার্ড',
+        rememberMe: 'মনে রাখুন',
+        forgotPassword: 'পাসওয়ার্ড ভুলে গেছেন?',
+        signIn: 'লগইন করুন',
+        signingIn: 'লগইন হচ্ছে...',
+        loginSuccess: 'লগইন সফল হয়েছে',
+        loginFailed: 'লগইন ব্যর্থ হয়েছে',
+        emailPlaceholder: 'আপনার ইমেইল দিন',
+        passwordPlaceholder: 'আপনার পাসওয়ার্ড দিন',
+        showPassword: 'পাসওয়ার্ড দেখুন',
+        hidePassword: 'পাসওয়ার্ড লুকান',
+        demoAccounts: 'ডেমো অ্যাকাউন্টগুলো ট্রাই করুন',
+      },
 
       // Validation
-      required: 'এই ফিল্ড বাধ্যতামূলক',
-      invalidEmail: 'বৈধ ইমেইল ঠিকানা দিন',
-      minLength: 'কমপক্ষে {{count}} অক্ষর হতে হবে',
-      maxLength: 'অধিকতম {{count}} অক্ষর হতে পারে',
-      passwordsNotMatch: 'পাসওয়ার্ডগুলো মিলছে না',
+      validation: {
+        required: 'এই ফিল্ড বাধ্যতামূলক',
+        invalidEmail: 'বৈধ ইমেইল ঠিকানা দিন',
+        passwordMin: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে',
+      },
+
+      // Common
+      common: {
+        animalFeedManagement: 'প্রাণি খাদ্য ব্যবস্থাপনা ইআরপি',
+        allRightsReserved: 'সর্বস্বত্ব সংরক্ষিত',
+        version: 'ভার্সন',
+      },
 
       // Date/Time
       today: 'আজ',

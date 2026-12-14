@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-export const AuthLayout = () => {
+export const AuthLayout = ({ children }: { children?: React.ReactNode }) => {
   const { t, i18n } = useTranslation();
 
   return (
@@ -32,7 +32,7 @@ export const AuthLayout = () => {
           </div>
 
           <div className="bg-gray-900/80 backdrop-blur-sm rounded-2xl border border-gray-700 p-8">
-            <Outlet />
+            {children || <Outlet />}
           </div>
 
           {/* Footer */}
