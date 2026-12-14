@@ -47,7 +47,7 @@ export const LoginPage = () => {
   const rememberMe = watch('rememberMe');
 
   // Redirect if already authenticated
-  if (isAuthenticated && !loading) {
+  if (isAuthenticated && !isLoading) {
     return <Navigate to="/dashboard" replace />;
   }
 
