@@ -303,7 +303,7 @@ export const MainLayout = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-white truncate">{user?.name}</p>
-                  <p className="text-xs text-cargill-gold capitalize">{t(`roles.${user?.role?.toLowerCase()}`)}</p>
+                  <p className="text-xs text-cargill-gold capitalize">{user?.role ? t(`roles.${user.role.toLowerCase()}`) : ''}</p>
                 </div>
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
@@ -349,7 +349,7 @@ export const MainLayout = () => {
                 <Menu className="w-6 h-6" />
               </button>
               <h1 className="text-lg font-semibold text-gray-900 hidden sm:block">
-                {t(`modules.${location.pathname.split('/')[1] || 'dashboard'}`)}
+                {t(`modules.${location.pathname.split('/')[1] || 'dashboard'}`, location.pathname.split('/')[1] ? location.pathname.split('/')[1].charAt(0).toUpperCase() + location.pathname.split('/')[1].slice(1) : 'Dashboard')}
               </h1>
             </div>
 
@@ -388,7 +388,7 @@ export const MainLayout = () => {
                     <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50 animate-fade-in">
                       <div className="px-4 py-3 border-b border-gray-200">
                         <p className="font-medium text-gray-900">{user?.name}</p>
-                        <p className="text-sm text-gray-500 capitalize">{t(`roles.${user?.role?.toLowerCase()}`)}</p>
+                        <p className="text-sm text-gray-500 capitalize">{user?.role ? t(`roles.${user.role.toLowerCase()}`) : ''}</p>
                       </div>
                       <NavLink
                         to="/profile"
