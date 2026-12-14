@@ -88,7 +88,7 @@ const ModuleRoute = ({
   );
 
   // Super Admin has access to everything
-  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+  const isSuperAdmin = typeof user?.role === 'string' && user.role === 'SUPER_ADMIN';
 
   if (!hasAccess && !isSuperAdmin) {
     return (
